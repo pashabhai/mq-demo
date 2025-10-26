@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  ibmmq:
+    image: icr.io/ibm-messaging/mq:latest
+    platform: linux/amd64
+    container_name: ibmmq
+    ports:
+      - "1414:1414"
+      - "9443:9443"
+    environment:
+      LICENSE: accept
+      MQ_QMGR_NAME: QM1
+      MQ_APP_PASSWORD: passw0rd
+      MQ_ENABLE_EMBEDDED_WEB_SERVER: "true"
+    volumes:
+      - ibmmq-data:/mnt/mqm
+    healthcheck:
+      test: ["CMD", "dspmq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: mq-demo-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      ibmmq:
+        condition: service_healthy
+    environment:
+      IBM_MQ_CONN_NAME: ibmmq(1414)
+      IBM_MQ_QUEUE_MANAGER: QM1
+      IBM_MQ_CHANNEL: DEV.APP.SVRCONN
+      IBM_MQ_USER: app
+      IBM_MQ_PASSWORD: passw0rd
+    restart: unless-stopped
+
+volumes:
+  ibmmq-data:

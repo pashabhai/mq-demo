@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: jms-batch-ibm-mq
+
+# IBM MQ Configuration (using IBM MQ Spring Boot Starter)
+ibm:
+  mq:
+    queue-manager: QM1
+    channel: DEV.APP.SVRCONN
+    conn-name: localhost(1414)
+    user: app
+    password: passw0rd
+
+# Batch config
+app:
+  jms:
+    batch:
+      size: 10                  # Max messages per batch
+    receive:
+      timeout: 5000             # ms to wait for messages in batch (0 = indefinite)
+    destination: SAMPLE.QUEUE   # Queue name
